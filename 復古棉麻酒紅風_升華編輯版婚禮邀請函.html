@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wedding Invitation · 婚禮邀請函</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入優雅手寫體與復古襯線體 (支援香港繁體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-paper: #F4EFE6;
+            --card-cream: #FAF7F2;
+            --env-tan: #DFD3C1;
+            --env-flap: #EAE0D2;
+            --burgundy: #8E3538;
+            --burgundy-dark: #72272A;
+            --gold-accent: #B0925A;
+            --text-dark: #3B3531;
+            --text-muted: #7C7267;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #E6DFD3;
+            color: var(--text-dark);
+            font-family: 'Noto Serif TC', 'Cormorant Garamond', serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 復古棉麻紙張紋理背景 */
+        .paper-texture {
+            background-color: var(--bg-paper);
+            background-image: 
+                radial-gradient(rgba(160, 142, 118, 0.14) 1px, transparent 0),
+                radial-gradient(rgba(130, 110, 88, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,252,247,0.5) 0%, rgba(235,226,212,0.4) 100%);
+            background-size: 26px 26px, 37px 37px, 100% 100%;
+            background-position: 0 0, 13px 17px, 0 0;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-en {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* 信封卡片抽拉物理動效 */
+        #envelope-overlay {
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+            touch-action: none;
+            will-change: opacity;
+        }
+
+        #envelope-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .letter-card {
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        #envelope-overlay.pulling .letter-card {
+            transform: translate3d(0, -145px, 0);
+        }
+
+        /* 郵票齒孔邊緣效果 */
+        .stamp-edge {
+            background-image: radial-gradient(circle at 6px 0, transparent 3.5px, var(--card-cream) 4px);
+            background-size: 12px 100%;
+            background-repeat: repeat-x;
+        }
+
+        /* 復古相框雙層描邊 */
+        .vintage-frame {
+            border-radius: 9999px / 85%;
+            border: 1.5px solid #C5B398;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 10px 25px rgba(92, 74, 54, 0.12);
+        }
+
+        .vintage-frame-inner {
+            border-radius: 9999px / 85%;
+            border: 1px solid #D8C9B4;
+            overflow: hidden;
+        }
+
+        /* 呼吸微光提示 */
+        @keyframes pulseFloat {
+            0%, 100% { transform: translateY(0); opacity: 0.75; }
+            50% { transform: translateY(-5px); opacity: 1; }
+        }
+        .animate-float {
+            animation: pulseFloat 2.2s ease-in-out infinite;
+        }
+
+        /* 音樂旋轉動畫 */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 7s linear infinite;
+        }
+
+        /* 彩虹漸現動畫 */
+        @keyframes rainbowAppear {
+            0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+            20% { opacity: 1; transform: translateY(0) scale(1); }
+            80% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-10px) scale(1.03); }
+        }
+        .animate-rainbow {
+            animation: rainbowAppear 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 卷軸篇章揭露動效 */
+        .editorial-reveal {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .editorial-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 婚禮須知手風琴順暢展開 */
+        .accordion-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-item.open .accordion-panel {
+            max-height: 220px;
+            opacity: 1;
+        }
+        .accordion-item.open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+        .accordion-chevron {
+            transition: transform 0.28s ease;
+        }
+
+        /* 相簿分類標籤狀態 */
+        .filter-pill.active {
+            background-color: var(--burgundy);
+            color: #FAF7F2;
+            border-color: var(--burgundy);
+        }
+
+        /* 底部導覽列質感 */
+        .bottom-nav {
+            background: rgba(244, 239, 230, 0.96);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(197, 179, 152, 0.45);
+        }
+
+        .nav-item.active {
+            background-color: var(--burgundy);
+            color: #FAF7F2;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(142, 53, 56, 0.25);
+        }
+
+        /* 隱藏捲軸但保留流暢滾動 */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+    <!-- 手機版核心容器 (最大寬度 430px 模擬 iPhone 黃金比例) -->
+    <div id="app-container" class="relative w-full max-w-[430px] min-h-screen paper-texture shadow-2xl overflow-hidden pb-20">
+
+        <!-- 全螢幕煙花畫布 (不阻擋點擊) -->
+        <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+        <!-- 全螢幕自動彩虹特效遮罩 (當 520 遊戲誤差超過 ±0.10s 時自動出現) -->
+        <div id="rainbow-fx-overlay" class="hidden fixed inset-0 pointer-events-none z-50 flex flex-col items-center justify-center px-4">
+            <div class="animate-rainbow flex flex-col items-center">
+                <svg width="340" height="190" viewBox="0 0 340 190" fill="none" class="drop-shadow-lg">
+                    <path d="M20 175 A 150 150 0 0 1 320 175" stroke="#FF6B6B" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M32 175 A 138 138 0 0 1 308 175" stroke="#FFA94D" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M44 175 A 126 126 0 0 1 296 175" stroke="#FFE066" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M56 175 A 114 114 0 0 1 284 175" stroke="#69DB7C" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M68 175 A 102 102 0 0 1 272 175" stroke="#4DABF7" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M80 175 A 90 90 0 0 1 260 175" stroke="#748FFC" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <path d="M92 175 A 78 78 0 0 1 248 175" stroke="#B197FC" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+                    <circle cx="26" cy="172" r="16" fill="#FAF7F2" opacity="0.95"/>
+                    <circle cx="44" cy="175" r="13" fill="#FAF7F2" opacity="0.95"/>
+                    <circle cx="12" cy="176" r="12" fill="#FAF7F2" opacity="0.95"/>
+                    <circle cx="314" cy="172" r="16" fill="#FAF7F2" opacity="0.95"/>
+                    <circle cx="296" cy="175" r="13" fill="#FAF7F2" opacity="0.95"/>
+                    <circle cx="328" cy="176" r="12" fill="#FAF7F2" opacity="0.95"/>
+                </svg>
+                <div class="-mt-12 bg-[#FAF7F2]/95 border border-[#CBBBA6] px-4 py-1.5 rounded-full shadow-md text-[12px] text-[#8E3538] font-medium tracking-widest">
+                    🌈 送你一道好運彩虹 · 再接再厲！
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第一部分：開篇信封互動遮罩 (Cover Envelope)
+             ========================================== -->
+        <div id="envelope-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center paper-texture max-w-[430px] mx-auto px-6">
+            
+            <!-- 頂部細字標語 (店主秘密入口：連續快撳 5 下可開啟店主編輯後台) -->
+            <p id="secret-admin-trigger" onclick="handleSecretTap()" class="font-serif-en text-[11px] tracking-[0.42em] text-[#8E8275] uppercase mb-5 whitespace-nowrap cursor-pointer">
+                O P E N &nbsp; M E &nbsp; W I T H &nbsp; L O V E
+            </p>
+
+            <!-- 信封與抽拉請柬主體 -->
+            <div id="envelope-wrapper" class="relative w-full max-w-[330px] h-[390px] flex items-end justify-center cursor-pointer">
+                
+                <!-- 信封背板 -->
+                <div class="absolute bottom-0 w-full h-[215px] bg-[#D5C6B1] rounded-b-lg shadow-md border border-[#C6B59E]"></div>
+
+                <!-- 內部請柬卡片 (可向上抽出) -->
+                <div id="letter-card" class="letter-card relative z-10 w-[88%] h-[335px] bg-[#FAF7F2] shadow-lg border border-[#E5DAC9] px-5 pt-7 pb-10 flex flex-col items-center text-center mb-[32px]">
+                    <div class="absolute -top-2 left-0 w-full h-2 stamp-edge"></div>
+                    
+                    <div class="w-full h-full border border-[#DFD3C1] flex flex-col items-center justify-start pt-5 px-3">
+                        <h2 class="font-script text-[40px] text-[#8E3538] leading-none mb-2">Invitation</h2>
+                        <p class="font-serif-en text-[13px] tracking-[0.36em] text-[#5C534B] uppercase mb-4 whitespace-nowrap">I N V I T A T I O N</p>
+                        <p class="text-[14px] tracking-[0.35em] text-[#3B3531] font-medium mb-2 whitespace-nowrap">婚 禮 邀 請 函</p>
+                        <p id="cover-date-display" class="font-serif-en text-[12px] tracking-[0.26em] text-[#7C7267] whitespace-nowrap">2 0 2 7 . 1 0 . 2 5</p>
+                    </div>
+                </div>
+
+                <!-- 信封前口袋 -->
+                <div class="absolute bottom-0 left-0 w-full h-[185px] z-20 pointer-events-none overflow-hidden rounded-b-lg">
+                    <svg viewBox="0 0 330 185" class="w-full h-full drop-shadow-sm">
+                        <polygon points="0,0 165,105 0,185" fill="#E3D7C5" />
+                        <polygon points="330,0 165,105 330,185" fill="#DDD0BD" />
+                        <polygon points="0,185 165,88 330,185" fill="#E9DFD0" stroke="#D2C2AC" stroke-width="1" />
+                        <line x1="0" y1="0" x2="165" y2="102" stroke="#CDBCA5" stroke-width="0.8" />
+                        <line x1="330" y1="0" x2="165" y2="102" stroke="#CDBCA5" stroke-width="0.8" />
+                    </svg>
+                </div>
+
+                <!-- 金色絲帶蝴蝶結封口 -->
+                <div class="absolute bottom-[82px] z-30 pointer-events-none flex items-center justify-center">
+                    <svg width="64" height="32" viewBox="0 0 64 32" fill="none">
+                        <path d="M32 16C24 8 12 7 10 15C8 22 21 23 32 16Z" stroke="#B0925A" stroke-width="1.6" fill="#FAF7F2" fill-opacity="0.65"/>
+                        <path d="M32 16C40 8 52 7 54 15C56 22 43 23 32 16Z" stroke="#B0925A" stroke-width="1.6" fill="#FAF7F2" fill-opacity="0.65"/>
+                        <path d="M31 17L22 29M33 17L42 29" stroke="#B0925A" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="32" cy="16" r="3" fill="#B0925A"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 底部操作提示 -->
+            <div id="open-hint" class="mt-9 flex flex-col items-center animate-float cursor-pointer">
+                <svg class="w-4 h-4 text-[#8E8275] mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 15l7-7 7 7" />
+                </svg>
+                <p class="text-[13px] tracking-[0.32em] text-[#7C7267] whitespace-nowrap">輕觸或向上抽出請柬</p>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             第二部分：頂部懸浮功能列 (賓客版完全隱藏設定制，僅店主模式顯示)
+             ========================================== -->
+        <div class="fixed top-4 z-40 w-full max-w-[430px] px-4 flex justify-between items-center pointer-events-none">
+            <!-- 左側：店主專屬設定按鈕 (預設隱藏，只限 ?admin=1 或連撳5下秘密解鎖時顯示) -->
+            <div class="flex items-center">
+                <button id="admin-settings-btn" onclick="openSettingsModal()" class="hidden pointer-events-auto px-3 py-1.5 rounded-full bg-[#3B3531]/90 text-[#FAF7F2] border border-[#B0925A] shadow-md flex items-center gap-1.5 text-[11px] transition">
+                    <span>🛠️ 店主編輯</span>
+                </button>
+            </div>
+
+            <!-- 右側：放煙花 + 音樂按鈕 -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button onclick="triggerFireworksShow(5)" class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-[#8E3538]/95 text-[#FAF7F2] border border-[#B0925A] shadow-md flex items-center gap-1 text-[11px] tracking-wider active:scale-90 transition">
+                    <span>🎆</span>
+                    <span class="whitespace-nowrap">放煙花</span>
+                </button>
+
+                <button id="music-btn" onclick="toggleMusic()" aria-label="切換背景音樂" class="pointer-events-auto w-9 h-9 rounded-full bg-[#FAF7F2]/90 border border-[#CBBBA6] shadow-md flex items-center justify-center text-[#8E3538] transition active:scale-90">
+                    <svg id="music-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             第三部分：請柬長卷主體內容
+             ========================================== -->
+        <main id="main-content" class="w-full">
+
+            <!-- 【板塊 1：主頁 Home】 -->
+            <section id="sec-home" class="pt-14 pb-10 px-6 flex flex-col items-center text-center">
+                
+                <!-- 頂部手繪酒紅雙鳥與蝴蝶結花環插畫 -->
+                <div class="w-44 h-24 mb-1 flex items-center justify-center">
+                    <svg viewBox="0 0 220 110" class="w-full h-full stroke-[#8E3538]" fill="none" stroke-width="1.3">
+                        <path d="M65 82 C40 65, 42 32, 78 24" stroke-dasharray="2 2" />
+                        <path d="M155 82 C180 65, 178 32, 142 24" stroke-dasharray="2 2" />
+                        <path d="M68 42 C58 36, 50 42, 54 48 C58 53, 66 50, 72 46 L78 44 L73 41 Z" fill="#8E3538" fill-opacity="0.12"/>
+                        <path d="M56 39 L45 31 M58 41 L47 36" />
+                        <path d="M152 42 C162 36, 170 42, 166 48 C162 53, 154 50, 148 46 L142 44 L147 41 Z" fill="#8E3538" fill-opacity="0.12"/>
+                        <path d="M164 39 L175 31 M162 41 L173 36" />
+                        <path d="M110 42 C96 28, 84 32, 88 43 C91 51, 103 48, 110 42Z" fill="#8E3538" fill-opacity="0.15"/>
+                        <path d="M110 42 C124 28, 136 32, 132 43 C129 51, 117 48, 110 42Z" fill="#8E3538" fill-opacity="0.15"/>
+                        <path d="M108 44 L96 64 M112 44 L124 64" />
+                        <circle cx="110" cy="42" r="2.5" fill="#8E3538"/>
+                        <path d="M110 18 L112 23 L117 25 L112 27 L110 32 L108 27 L103 25 L108 23 Z" fill="#8E3538"/>
+                        <circle cx="92" cy="22" r="1.5" fill="#8E3538"/>
+                        <circle cx="128" cy="22" r="1.5" fill="#8E3538"/>
+                        <circle cx="82" cy="65" r="1.5" fill="#8E3538"/>
+                        <circle cx="138" cy="65" r="1.5" fill="#8E3538"/>
+                    </svg>
+                </div>
+
+                <!-- 英文主標題 -->
+                <h1 class="font-script text-[44px] text-[#8E3538] leading-tight tracking-wide">
+                    Wedding Invitation
+                </h1>
+
+                <!-- 菱形裝飾分隔線 -->
+                <div class="w-48 flex items-center justify-center gap-2 my-3">
+                    <div class="h-[1px] flex-1 bg-[#CBBBA6]"></div>
+                    <div class="w-1.5 h-1.5 rotate-45 bg-[#8E3538]"></div>
+                    <div class="h-[1px] flex-1 bg-[#CBBBA6]"></div>
+                </div>
+
+                <!-- 誠摯邀請導語 (單行不換行) -->
+                <p class="text-[13px] tracking-[0.26em] text-[#6E645A] mt-2 whitespace-nowrap">誠摯邀請您出席</p>
+                <p class="text-[14px] tracking-[0.28em] text-[#524942] mt-1 mb-5 whitespace-nowrap">我們的婚禮</p>
+
+                <!-- 新人姓名 -->
+                <div class="flex items-center justify-center gap-3 text-[25px] font-semibold tracking-[0.14em] text-[#2F2A26] mb-3 whitespace-nowrap">
+                    <span id="bride-name">陳梓晴</span>
+                    <span class="text-[#8E3538] text-[16px]">·</span>
+                    <span id="groom-name">林子軒</span>
+                </div>
+
+                <!-- 婚禮日期 (與倒數計時器完全連動) -->
+                <p id="main-date-text" class="font-serif-en text-[15px] tracking-[0.22em] text-[#5C534B] mb-7 whitespace-nowrap">
+                    2027 . 10 . 25 &nbsp; 星期一
+                </p>
+
+                <!-- 復古橢圓蕾絲婚紗主圖 (支援點擊燈箱放大) -->
+                <div class="relative w-full max-w-[320px] my-2 cursor-pointer" onclick="openLightbox(0)">
+                    <div class="vintage-frame">
+                        <div class="vintage-frame-inner aspect-[4/3.1] bg-[#E8DFD1]">
+                            <img id="hero-wedding-photo" 
+                                 src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=85" 
+                                 onerror="this.src='https://placehold.co/600x460/DFD3C1/8E3538?text=Our+Wedding'"
+                                 alt="新人婚紗照" 
+                                 class="w-full h-full object-cover object-center transition duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 婚禮即時倒數計時器 -->
+                <div class="mt-10 w-full">
+                    <p class="text-[12px] tracking-[0.28em] text-[#7C7267] mb-4 whitespace-nowrap">· 距 離 我 們 的 婚 禮 還 有 ·</p>
+                    <div class="grid grid-cols-4 gap-2 max-w-[310px] mx-auto">
+                        <div class="flex flex-col items-center">
+                            <span id="cd-days" class="font-serif-en text-[32px] font-medium text-[#8E3538] leading-none">00</span>
+                            <span class="text-[11px] text-[#7C7267] mt-2">天</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span id="cd-hours" class="font-serif-en text-[32px] font-medium text-[#8E3538] leading-none">00</span>
+                            <span class="text-[11px] text-[#7C7267] mt-2">時</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span id="cd-mins" class="font-serif-en text-[32px] font-medium text-[#8E3538] leading-none">00</span>
+                            <span class="text-[11px] text-[#7C7267] mt-2">分</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span id="cd-secs" class="font-serif-en text-[32px] font-medium text-[#8E3538] leading-none">00</span>
+                            <span class="text-[11px] text-[#7C7267] mt-2">秒</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 手繪香檳塔浪漫插畫 -->
+                <div class="mt-12 mb-6 flex justify-center">
+                    <svg width="150" height="135" viewBox="0 0 160 145" fill="none" class="stroke-[#8E3538]" stroke-width="1.2">
+                        <path d="M25 125 L135 125" stroke-width="1.5"/>
+                        <path d="M35 125 L35 112 M28 112 L42 112 L44 98 L26 98 Z" />
+                        <path d="M65 125 L65 112 M58 112 L72 112 L74 98 L56 98 Z" />
+                        <path d="M95 125 L95 112 M88 112 L102 112 L104 98 L86 98 Z" />
+                        <path d="M125 125 L125 112 M118 112 L132 112 L134 98 L116 98 Z" />
+                        <path d="M50 98 L50 85 M43 85 L57 85 L59 71 L41 71 Z" />
+                        <path d="M80 98 L80 85 M73 85 L87 85 L89 71 L71 71 Z" />
+                        <path d="M110 98 L110 85 M103 85 L117 85 L119 71 L101 71 Z" />
+                        <path d="M65 71 L65 58 M58 58 L72 58 L74 44 L56 44 Z" />
+                        <path d="M95 71 L95 58 M88 58 L102 58 L104 44 L86 44 Z" />
+                        <path d="M80 44 L80 31 M73 31 L87 31 L89 17 L71 17 Z" />
+                        <path d="M77 25 C77 22, 80 24, 80 26 C80 24, 83 22, 83 25 C83 27, 80 29, 80 29 C80 29, 77 27, 77 25Z" fill="#8E3538"/>
+                        <circle cx="52" cy="30" r="1.2" fill="#8E3538"/>
+                        <circle cx="112" cy="28" r="1.2" fill="#8E3538"/>
+                        <circle cx="40" cy="52" r="1.2" fill="#8E3538"/>
+                        <circle cx="122" cy="54" r="1.2" fill="#8E3538"/>
+                    </svg>
+                </div>
+
+                <!-- 浪漫中文邀請詩句 (每句強制單行不換行) -->
+                <div class="space-y-3 text-[13.5px] tracking-[0.2em] text-[#4A423B] leading-relaxed">
+                    <p class="whitespace-nowrap">今借婚禮之喜</p>
+                    <p class="whitespace-nowrap">誠邀您暫放塵囂</p>
+                    <p class="whitespace-nowrap">前來見證我們平凡而真摯的愛意</p>
+                </div>
+
+                <!-- 英文致謝副標 (每句強制單行不換行) -->
+                <div class="mt-7 font-serif-en text-[9.5px] tracking-[0.2em] text-[#8E8275] uppercase space-y-1">
+                    <p class="whitespace-nowrap">THANK YOU FOR COMING</p>
+                    <p class="whitespace-nowrap">ESPECIALLY TO SHARE AND WITNESS THIS</p>
+                    <p class="whitespace-nowrap">WONDERFUL MOMENT WITH US</p>
+                </div>
+
+                <!-- Save the Date 落款 -->
+                <div class="mt-7">
+                    <p class="font-script text-[36px] text-[#8E3538] leading-none">Save the Date</p>
+                    <p class="text-[11px] tracking-[0.32em] text-[#7C7267] mt-1 whitespace-nowrap">敬請預留時間</p>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【新增升華板塊：婚禮篇章 / 籌備故事 Editorial Story Timeline】 -->
+            <section id="sec-story" class="py-12 px-6 text-center editorial-reveal">
+                <span class="font-serif-en text-[10px] tracking-[0.34em] text-[#B0925A] uppercase">CHAPTER I · OUR STORY</span>
+                <h2 class="font-script text-[36px] text-[#8E3538] leading-none mt-1">Our Story</h2>
+                <p class="text-[15px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-6 whitespace-nowrap">婚 禮 篇 章 · 籌 備 故 事</p>
+
+                <div class="relative pl-5 text-left border-l border-[#CBBBA6] space-y-5 ml-2">
+                    <!-- 里程碑 1 -->
+                    <div class="relative bg-[#FAF7F2]/85 border border-[#DFD3C1] rounded-sm p-3.5 shadow-2xs">
+                        <span class="absolute -left-[25px] top-4 w-2.5 h-2.5 rotate-45 bg-[#8E3538] border border-[#FAF7F2]"></span>
+                        <div class="flex items-center justify-between text-[10px] font-serif-en tracking-[0.18em] text-[#B0925A] uppercase mb-1">
+                            <span id="story-1-tag">01 · FIRST SPARK</span>
+                            <span id="story-1-date">AUTUMN</span>
+                        </div>
+                        <p id="story-1-title" class="text-[13px] font-semibold text-[#3B3531] tracking-wider mb-1">由一杯手沖咖啡開始嘅默契</p>
+                        <p id="story-1-desc" class="text-[11.5px] text-[#6E645A] leading-relaxed">平凡日常裡嘅笑聲與陪伴，慢慢變成最安心嘅歸屬。</p>
+                    </div>
+
+                    <!-- 里程碑 2 -->
+                    <div class="relative bg-[#FAF7F2]/85 border border-[#DFD3C1] rounded-sm p-3.5 shadow-2xs">
+                        <span class="absolute -left-[25px] top-4 w-2.5 h-2.5 rotate-45 bg-[#B0925A] border border-[#FAF7F2]"></span>
+                        <div class="flex items-center justify-between text-[10px] font-serif-en tracking-[0.18em] text-[#B0925A] uppercase mb-1">
+                            <span id="story-2-tag">02 · THE PROMISE</span>
+                            <span id="story-2-date">PROPOSAL</span>
+                        </div>
+                        <p id="story-2-title" class="text-[13px] font-semibold text-[#3B3531] tracking-wider mb-1">海風見證下嘅一生承諾</p>
+                        <p id="story-2-desc" class="text-[11.5px] text-[#6E645A] leading-relaxed">喺熟悉嘅城市角落，決定攜手走過往後每一個春夏秋冬。</p>
+                    </div>
+
+                    <!-- 里程碑 3 -->
+                    <div class="relative bg-[#FAF7F2]/85 border border-[#DFD3C1] rounded-sm p-3.5 shadow-2xs">
+                        <span class="absolute -left-[25px] top-4 w-2.5 h-2.5 rotate-45 bg-[#8E3538] border border-[#FAF7F2]"></span>
+                        <div class="flex items-center justify-between text-[10px] font-serif-en tracking-[0.18em] text-[#B0925A] uppercase mb-1">
+                            <span id="story-3-tag">03 · THE BANQUET</span>
+                            <span id="story-3-date">SAVE THE DATE</span>
+                        </div>
+                        <p id="story-3-title" class="text-[13px] font-semibold text-[#3B3531] tracking-wider mb-1">期待與摯友舉杯相聚嘅一晚</p>
+                        <p id="story-3-desc" class="text-[11.5px] text-[#6E645A] leading-relaxed">酒紅與暖金燈影下，感謝每一位親臨見證嘅重要人。</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【板塊 2：信息 Details & 婚禮地點 + 婚禮須知手風琴】 -->
+            <section id="sec-info" class="py-12 px-6 text-center editorial-reveal">
+                
+                <!-- 手繪交疊婚戒插畫 -->
+                <div class="flex justify-center mb-2">
+                    <svg width="88" height="58" viewBox="0 0 90 60" fill="none" class="stroke-[#8E3538]" stroke-width="1.3">
+                        <circle cx="36" cy="36" r="15" />
+                        <circle cx="54" cy="36" r="15" />
+                        <polygon points="36,13 31,18 36,21 41,18" fill="#8E3538" fill-opacity="0.2"/>
+                        <path d="M36 9 L36 11 M28 13 L30 15 M44 13 L42 15" />
+                    </svg>
+                </div>
+
+                <span class="font-serif-en text-[10px] tracking-[0.34em] text-[#B0925A] uppercase">CHAPTER II · DETAILS</span>
+                <h2 class="text-[18px] tracking-[0.42em] text-[#3B3531] font-medium mt-1 mb-6 whitespace-nowrap">婚 禮 資 訊</h2>
+
+                <!-- 資訊框卡片 (所有中英文句子強制單行不換行) -->
+                <div class="bg-[#FAF7F2]/90 border border-[#D8C9B4] rounded-sm p-5 shadow-sm text-left space-y-5">
+                    <div class="flex items-start gap-3">
+                        <span class="text-[#8E3538] font-semibold text-[13px] tracking-widest shrink-0 pt-0.5 whitespace-nowrap">時間</span>
+                        <div class="min-w-0 flex-1 overflow-hidden">
+                            <p id="info-time-cn" class="text-[13px] text-[#3B3531] font-medium tracking-wide whitespace-nowrap">2027年10月25日 星期一 · 晚宴</p>
+                            <p id="info-time-en" class="font-serif-en text-[10px] tracking-[0.12em] text-[#8E8275] uppercase mt-0.5 whitespace-nowrap">MONDAY, OCT 25TH, 2027 · BANQUET</p>
+                        </div>
+                    </div>
+
+                    <div class="h-[1px] bg-[#EDE4D7]"></div>
+
+                    <div class="flex items-start gap-3">
+                        <span class="text-[#8E3538] font-semibold text-[13px] tracking-widest shrink-0 pt-0.5 whitespace-nowrap">地點</span>
+                        <div class="min-w-0 flex-1 overflow-hidden">
+                            <p id="info-venue-cn" class="text-[13px] text-[#3B3531] font-medium tracking-wide whitespace-nowrap">香港半島酒店 · 利士廳</p>
+                            <p id="info-venue-en" class="font-serif-en text-[10px] tracking-[0.12em] text-[#8E8275] uppercase mt-0.5 whitespace-nowrap">THE PENINSULA HONG KONG, TSIM SHA TSUI</p>
+                        </div>
+                    </div>
+
+                    <div class="h-[1px] bg-[#EDE4D7]"></div>
+
+                    <div class="flex items-start gap-3">
+                        <span class="text-[#8E3538] font-semibold text-[13px] tracking-widest shrink-0 pt-0.5 whitespace-nowrap">流程</span>
+                        <div class="min-w-0 flex-1 overflow-hidden">
+                            <p id="info-schedule-cn" class="text-[13px] text-[#3B3531] font-medium tracking-wide whitespace-nowrap">下午 5:30 恭候 · 晚上 8:00 入席</p>
+                            <p class="font-serif-en text-[10px] tracking-[0.14em] text-[#8E8275] uppercase mt-0.5 whitespace-nowrap">COCKTAILS 5:30 PM · DINNER 8:00 PM</p>
+                        </div>
+                    </div>
+
+                    <!-- 一鍵加入手機日曆 (.ics) 按鈕 -->
+                    <div class="pt-1">
+                        <button type="button" onclick="downloadWeddingICS()" class="w-full py-2.5 bg-[#EFE8DC] hover:bg-[#E5DAC9] text-[#8E3538] border border-[#D8C9B4] text-[12px] tracking-[0.2em] rounded-sm transition active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <span>📅</span>
+                            <span>一鍵加入手機日曆提醒</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 【新增升華：婚禮須知 / 貼心提示手風琴卡片】 -->
+                <div class="mt-6 bg-[#FAF7F2]/90 border border-[#D8C9B4] rounded-sm p-4 shadow-sm text-left">
+                    <p class="text-[12px] tracking-[0.25em] text-[#8E3538] font-semibold mb-3 text-center">· 婚 禮 須 知 · 貼 心 提 示 ·</p>
+                    <div class="divide-y divide-[#EDE4D7] text-[12px]">
+                        <div class="accordion-item py-2.5 open">
+                            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between text-left text-[#3B3531] font-medium">
+                                <span>🚇 交通與泊車指引</span>
+                                <span class="accordion-chevron text-[#8E3538] text-xs">▾</span>
+                            </button>
+                            <div class="accordion-panel">
+                                <p id="note-transport-text" class="pt-2 text-[11.5px] text-[#6E645A] leading-relaxed">港鐵尖沙咀站 E 出口步行約 5 分鐘；酒店設有代客泊車及地下停車場，建議提早 15 分鐘抵達。</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item py-2.5">
+                            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between text-left text-[#3B3531] font-medium">
+                                <span>👗 服裝建議 Dress Code</span>
+                                <span class="accordion-chevron text-[#8E3538] text-xs">▾</span>
+                            </button>
+                            <div class="accordion-panel">
+                                <p id="note-dresscode-text" class="pt-2 text-[11.5px] text-[#6E645A] leading-relaxed">Smart Casual 或酒紅、香檳金、大地色系晚裝點綴；宴會廳冷氣較涼，建議攜帶薄外套或披肩。</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item py-2.5">
+                            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between text-left text-[#3B3531] font-medium">
+                                <span>🍽️ 膳食與座位安排</span>
+                                <span class="accordion-chevron text-[#8E3538] text-xs">▾</span>
+                            </button>
+                            <div class="accordion-panel">
+                                <p id="note-dietary-text" class="pt-2 text-[11.5px] text-[#6E645A] leading-relaxed">如需素食、清真或敏感食物安排，歡迎填寫回執後於祝福欄或直接聯絡新人備註。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 婚禮地點導航區塊 -->
+                <div class="mt-11">
+                    <h3 class="font-script text-[38px] text-[#8E3538] leading-none">Wedding Address</h3>
+                    <p class="text-[16px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-5 whitespace-nowrap">婚 禮 地 點</p>
+
+                    <div class="bg-[#FAF7F2]/90 border border-[#D8C9B4] rounded-sm p-5 shadow-sm">
+                        <p id="venue-script-title" class="font-script text-[32px] text-[#8E3538] mb-1 whitespace-nowrap">The Peninsula</p>
+                        <p id="venue-name-full" class="text-[14.5px] font-medium tracking-[0.12em] text-[#3B3531] whitespace-nowrap">香港九龍尖沙咀 · 香港半島酒店</p>
+                        <p id="venue-address-detail" class="text-[11.5px] text-[#7C7267] mt-1 tracking-wider whitespace-nowrap">九龍尖沙咀梳士巴利道 22 號</p>
+                        <p id="venue-address-en" class="font-serif-en text-[10px] tracking-[0.12em] text-[#9A8F82] uppercase mt-0.5 mb-4 whitespace-nowrap">22 SALISBURY ROAD, TSIM SHA TSUI, KOWLOON</p>
+
+                        <!-- 內嵌復古地圖視覺卡片 -->
+                        <div class="bg-[#EFE8DC] border border-[#DFD3C1] py-6 px-4 rounded-sm mb-4 flex flex-col items-center justify-center relative overflow-hidden">
+                            <svg class="absolute inset-0 w-full h-full opacity-20 stroke-[#B0925A]" fill="none" stroke-width="1">
+                                <path d="M0 30 Q 150 60, 320 20" />
+                                <path d="M40 0 L 90 140" />
+                                <path d="M220 0 L 180 140" />
+                                <circle cx="160" cy="65" r="45" stroke-dasharray="3 3" />
+                            </svg>
+                            <div class="w-8 h-8 rounded-full bg-[#8E3538]/10 flex items-center justify-center text-[#8E3538] mb-1.5 z-10">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </div>
+                            <p id="map-pin-name" class="text-[13px] font-medium text-[#3B3531] z-10 whitespace-nowrap">香港半島酒店</p>
+                            <p id="map-pin-addr" class="text-[11px] text-[#7C7267] mt-0.5 z-10 whitespace-nowrap">九龍尖沙咀梳士巴利道 22 號</p>
+                        </div>
+
+                        <!-- 雙地圖原生外部超連結按鈕 (Google Maps / Apple Maps) -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <a id="link-google-map" href="https://www.google.com/maps/search/?api=1&query=%E9%A6%99%E6%B8%AF%E5%8D%8A%E5%B3%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer" class="py-2.5 bg-[#8E3538] text-[#FAF7F2] text-[12px] tracking-wider rounded-sm shadow-xs active:scale-95 transition flex items-center justify-center gap-1.5 no-underline whitespace-nowrap">
+                                <span>📍 Google 地圖</span>
+                            </a>
+                            <a id="link-apple-map" href="https://maps.apple.com/?q=%E9%A6%99%E6%B8%AF%E5%8D%8A%E5%B3%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer" class="py-2.5 bg-[#EFE8DC] text-[#5C534B] border border-[#D8C9B4] text-[12px] tracking-wider rounded-sm active:scale-95 transition flex items-center justify-center gap-1.5 no-underline whitespace-nowrap">
+                                <span>🗺️ Apple 地圖</span>
+                            </a>
+                        </div>
+                        <p class="text-[10px] text-[#9A8F82] mt-2.5 tracking-wider whitespace-nowrap">點擊上方按鈕即可直接開啟手機地圖導航</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【板塊 3：定格 Gallery (加入時刻分類篩選 + 支持點擊全螢幕燈箱瀏覽)】 -->
+            <section id="sec-gallery" class="py-12 px-5 text-center editorial-reveal">
+                <span class="font-serif-en text-[10px] tracking-[0.34em] text-[#B0925A] uppercase">CHAPTER III · GALLERY</span>
+                <h2 class="font-script text-[38px] text-[#8E3538] leading-none mt-1">Our Moment</h2>
+                <p class="text-[16px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-2 whitespace-nowrap">定 格 此 刻</p>
+                <p class="font-serif-en italic text-[11px] text-[#8E8275] tracking-wider mb-1 whitespace-nowrap">Love is not about finding the perfect person</p>
+                <p class="text-[11px] tracking-[0.2em] text-[#7C7267] mb-3 whitespace-nowrap">愛是與你一起變完美</p>
+
+                <!-- 分類篩選列 -->
+                <div class="flex items-center justify-center gap-2 mb-3">
+                    <button type="button" data-filter="all" onclick="filterGallery('all', this)" class="filter-pill active px-3 py-1 rounded-full border border-[#CBBBA6] text-[11px] tracking-wider transition">全部</button>
+                    <button type="button" data-filter="bridal" onclick="filterGallery('bridal', this)" class="filter-pill px-3 py-1 rounded-full border border-[#CBBBA6] bg-[#FAF7F2]/80 text-[#5C534B] text-[11px] tracking-wider transition">婚紗定格</button>
+                    <button type="button" data-filter="daily" onclick="filterGallery('daily', this)" class="filter-pill px-3 py-1 rounded-full border border-[#CBBBA6] bg-[#FAF7F2]/80 text-[#5C534B] text-[11px] tracking-wider transition">浪漫日常</button>
+                </div>
+
+                <p class="text-[10px] text-[#9A8F82] mb-6 whitespace-nowrap">點擊任何相片可全螢幕放大欣賞</p>
+
+                <!-- 錯落有致雜誌風婚紗相簿 -->
+                <div id="gallery-grid" class="space-y-6">
+                    <div data-category="bridal" onclick="openLightbox(1)" class="gallery-card w-[74%] mr-auto bg-[#FAF7F2] p-2 shadow-md rounded-xs cursor-pointer active:scale-98 transition">
+                        <img id="gallery-img-1" src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=700&q=80" 
+                             onerror="this.src='https://placehold.co/500x650/DFD3C1/8E3538?text=Moment+1'"
+                             alt="婚紗照1" class="w-full h-64 object-cover">
+                    </div>
+
+                    <div data-category="daily" onclick="openLightbox(2)" class="gallery-card w-[74%] ml-auto bg-[#FAF7F2] p-2 shadow-md rounded-xs cursor-pointer active:scale-98 transition">
+                        <img id="gallery-img-2" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=700&q=80" 
+                             onerror="this.src='https://placehold.co/500x650/DFD3C1/8E3538?text=Moment+2'"
+                             alt="婚紗照2" class="w-full h-64 object-cover">
+                    </div>
+
+                    <div data-category="bridal" onclick="openLightbox(3)" class="gallery-card w-[74%] mr-auto bg-[#FAF7F2] p-2 shadow-md rounded-xs cursor-pointer active:scale-98 transition">
+                        <img id="gallery-img-3" src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=700&q=80" 
+                             onerror="this.src='https://placehold.co/500x650/DFD3C1/8E3538?text=Moment+3'"
+                             alt="婚紗照3" class="w-full h-64 object-cover">
+                    </div>
+
+                    <div data-category="daily" onclick="openLightbox(4)" class="gallery-card w-[74%] ml-auto bg-[#FAF7F2] p-2 shadow-md rounded-xs cursor-pointer active:scale-98 transition">
+                        <img id="gallery-img-4" src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=700&q=80" 
+                             onerror="this.src='https://placehold.co/500x650/DFD3C1/8E3538?text=Moment+4'"
+                             alt="婚紗照4" class="w-full h-64 object-cover">
+                    </div>
+
+                    <div data-category="bridal" onclick="openLightbox(5)" class="gallery-card w-[74%] mr-auto bg-[#FAF7F2] p-2 shadow-md rounded-xs cursor-pointer active:scale-98 transition">
+                        <img id="gallery-img-5" src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=700&q=80" 
+                             onerror="this.src='https://placehold.co/500x650/DFD3C1/8E3538?text=Moment+5'"
+                             alt="婚紗照5" class="w-full h-64 object-cover">
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【互動板塊：5.20 秒精準計時挑戰賽 (加入盲測挑戰模式 + 誤差超過±0.10s自動放彩虹)】 -->
+            <section id="sec-game" class="py-12 px-6 text-center editorial-reveal">
+                <h2 class="font-script text-[38px] text-[#8E3538] leading-none">5.20 Challenge</h2>
+                <p class="text-[16px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-2 whitespace-nowrap">520 精準計時挑戰</p>
+                <p class="text-[11px] tracking-[0.18em] text-[#7C7267] mb-6 whitespace-nowrap">飲宴前輕鬆熱身 · 挑戰最準手感</p>
+
+                <div class="bg-[#FAF7F2]/95 border border-[#D8C9B4] rounded-md p-6 shadow-sm">
+                    <p class="text-[12px] tracking-[0.18em] text-[#5C534B] mb-1 whitespace-nowrap">目標時間：<span class="text-[#8E3538] font-bold">5.20 秒</span>（誤差 ±0.10s 內放煙花）</p>
+                    <p class="text-[10px] text-[#8E8275] mb-4 whitespace-nowrap">超出 ±0.10s 會自動送你一道好運彩虹 🌈</p>
+
+                    <!-- 盲測模式切換開關 -->
+                    <div class="flex items-center justify-center gap-2 mb-4">
+                        <label class="inline-flex items-center gap-2 cursor-pointer bg-[#F4EFE6] border border-[#D8C9B4] px-3 py-1.5 rounded-full text-[11px] text-[#5C534B]">
+                            <input id="blind-mode-toggle" type="checkbox" class="accent-[#8E3538] w-3.5 h-3.5">
+                            <span>🙈 盲測刺激模式（3秒後隱藏數字）</span>
+                        </label>
+                    </div>
+
+                    <!-- 計時顯示屏 -->
+                    <div class="bg-[#F4EFE6] border-2 border-[#CBBBA6] rounded-lg py-5 px-4 mb-5 relative overflow-hidden">
+                        <div id="timer-520-display" class="font-serif-en text-[46px] font-semibold text-[#8E3538] tracking-wider leading-none">
+                            0.00<span class="text-[18px] ml-1 text-[#7C7267]">s</span>
+                        </div>
+                        <p id="timer-520-result" class="text-[11px] text-[#7C7267] mt-2.5 tracking-wider min-h-[18px]">準備好就撳下面制開始！</p>
+                    </div>
+
+                    <button type="button" id="btn-520-action" onclick="handle520Action()" class="w-full py-3 bg-[#8E3538] hover:bg-[#72272A] text-[#FAF7F2] text-[13px] tracking-[0.25em] rounded shadow-sm active:scale-95 transition whitespace-nowrap">
+                        開始計時
+                    </button>
+
+                    <!-- 本場最佳紀錄榜 -->
+                    <div class="mt-5 pt-4 border-t border-[#EDE4D7] text-left">
+                        <div class="flex justify-between items-center text-[11px] text-[#7C7267] mb-2">
+                            <span>🏆 本機最佳紀錄</span>
+                            <span id="best-520-score" class="font-semibold text-[#8E3538]">暫無紀錄</span>
+                        </div>
+                        <div id="history-520-list" class="space-y-1 text-[10px] text-[#8E8275]"></div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【板塊 4：回執 R.S.V.P.】 -->
+            <section id="sec-rsvp" class="py-12 px-6 text-center editorial-reveal">
+                <h2 class="font-script text-[38px] text-[#8E3538] leading-none">R.S.V.P.</h2>
+                <p class="text-[16px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-7 whitespace-nowrap">出 席 回 執</p>
+
+                <!-- 回執填寫表單 -->
+                <div id="rsvp-form-box" class="bg-[#FAF7F2]/90 border border-[#D8C9B4] rounded-sm p-6 shadow-sm text-left">
+                    <label class="block text-[12px] text-[#5C534B] tracking-widest mb-2 whitespace-nowrap">您的姓名</label>
+                    <input id="rsvp-name" type="text" placeholder="請填寫您的姓名" 
+                           class="w-full px-3.5 py-2.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[13px] text-[#3B3531] focus:outline-none focus:border-[#8E3538] mb-5">
+
+                    <label class="block text-[12px] text-[#5C534B] tracking-widest mb-2 whitespace-nowrap">出席人數</label>
+                    <div class="flex items-center justify-between bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm px-4 py-2 mb-5">
+                        <button type="button" onclick="changeGuestCount(-1)" class="w-8 h-8 flex items-center justify-center text-[#8E3538] text-lg font-bold active:scale-90">−</button>
+                        <span id="guest-count" class="font-serif-en text-[18px] font-semibold text-[#3B3531]">1</span>
+                        <button type="button" onclick="changeGuestCount(1)" class="w-8 h-8 flex items-center justify-center text-[#8E3538] text-lg font-bold active:scale-90">+</button>
+                    </div>
+
+                    <label class="block text-[12px] text-[#5C534B] tracking-widest mb-2 whitespace-nowrap">出席狀態</label>
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button type="button" id="status-attend" onclick="selectAttendStatus('欣然赴約')" class="py-2.5 text-[12px] tracking-widest rounded-sm border border-[#8E3538] bg-[#FAF7F2] text-[#8E3538] font-medium transition whitespace-nowrap">
+                            欣然赴約
+                        </button>
+                        <button type="button" id="status-absent" onclick="selectAttendStatus('遺憾缺席')" class="py-2.5 text-[12px] tracking-widest rounded-sm border border-[#D8C9B4] bg-[#F4EFE6] text-[#7C7267] transition whitespace-nowrap">
+                            遺憾缺席
+                        </button>
+                    </div>
+
+                    <button type="button" id="rsvp-submit-btn" onclick="submitRSVP()" class="w-full py-3 bg-[#8E3538] hover:bg-[#72272A] text-[#FAF7F2] text-[13px] tracking-[0.35em] rounded-sm shadow-sm active:scale-98 transition whitespace-nowrap">
+                        提交回執
+                    </button>
+                </div>
+
+                <!-- 回執提交成功卡片 -->
+                <div id="rsvp-success-box" class="hidden bg-[#FAF7F2]/95 border border-[#D8C9B4] rounded-sm p-8 shadow-sm text-center">
+                    <p class="text-[20px] font-semibold tracking-[0.2em] text-[#8E3538] mb-3 whitespace-nowrap">收到啦！</p>
+                    <p class="text-[13px] text-[#5C534B] leading-relaxed tracking-wider whitespace-nowrap">
+                        您的到來，是我們最好的禮物。
+                    </p>
+                    <p class="text-[13px] text-[#5C534B] leading-relaxed tracking-wider mt-1 whitespace-nowrap">
+                        期待那天與您共同見證這份喜悅！
+                    </p>
+                    <button onclick="resetRSVP()" class="mt-5 text-[11px] text-[#8E8275] underline tracking-wider whitespace-nowrap">修改回執資料</button>
+                </div>
+            </section>
+
+
+            <!-- 分隔線 -->
+            <div class="w-4/5 mx-auto h-[1px] bg-gradient-to-r from-transparent via-[#CBBBA6] to-transparent"></div>
+
+
+            <!-- 【板塊 5：祝福 Blessings】 -->
+            <section id="sec-blessings" class="py-12 px-6 text-center editorial-reveal">
+                <h2 class="font-script text-[38px] text-[#8E3538] leading-none">Blessings</h2>
+                <p class="text-[16px] tracking-[0.35em] text-[#3B3531] mt-1.5 mb-7 whitespace-nowrap">寫下您的祝福</p>
+
+                <div class="bg-[#FAF7F2]/90 border border-[#D8C9B4] rounded-sm p-5 shadow-sm">
+                    <input id="blessing-sender" type="text" placeholder="您的名字 / 暱稱（選填）" 
+                           class="w-full px-3.5 py-2 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm text-[12px] text-[#3B3531] focus:outline-none focus:border-[#8E3538] mb-2.5">
+                    <textarea id="blessing-input" rows="3" placeholder="喺呢度寫下您想對新人講嘅祝福說話..." 
+                              class="w-full px-3.5 py-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm text-[13px] text-[#3B3531] focus:outline-none focus:border-[#8E3538] resize-none mb-4"></textarea>
+                    
+                    <button type="button" onclick="sendBlessing()" class="px-8 py-2.5 border border-[#8E3538] text-[#8E3538] hover:bg-[#8E3538] hover:text-[#FAF7F2] text-[12px] tracking-[0.3em] rounded-sm transition active:scale-95 whitespace-nowrap">
+                        送出祝福
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-[#8E8275] tracking-[0.16em] mt-4 whitespace-nowrap">
+                    只有新人可以查看 · 不會公開展示給其他賓客
+                </p>
+            </section>
+
+        </main>
+
+
+        <!-- ==========================================
+             第四部分：底部固定 6 欄導航列 (Bottom Navigation)
+             ========================================== -->
+        <nav class="bottom-nav fixed bottom-0 z-40 w-full max-w-[430px] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+            <button onclick="scrollToSection('sec-home', this)" class="nav-item active py-1.5 flex flex-col items-center justify-center transition">
+                <span class="text-[11px] font-medium">主頁</span>
+                <span class="font-serif-en text-[8px] opacity-80">Home</span>
+            </button>
+            <button onclick="scrollToSection('sec-info', this)" class="nav-item py-1.5 flex flex-col items-center justify-center text-[#5C534B] transition">
+                <span class="text-[11px] font-medium">信息</span>
+                <span class="font-serif-en text-[8px] opacity-80">Details</span>
+            </button>
+            <button onclick="scrollToSection('sec-gallery', this)" class="nav-item py-1.5 flex flex-col items-center justify-center text-[#5C534B] transition">
+                <span class="text-[11px] font-medium">定格</span>
+                <span class="font-serif-en text-[8px] opacity-80">Gallery</span>
+            </button>
+            <button onclick="scrollToSection('sec-game', this)" class="nav-item py-1.5 flex flex-col items-center justify-center text-[#5C534B] transition">
+                <span class="text-[11px] font-medium">520</span>
+                <span class="font-serif-en text-[8px] opacity-80">Game</span>
+            </button>
+            <button onclick="scrollToSection('sec-rsvp', this)" class="nav-item py-1.5 flex flex-col items-center justify-center text-[#5C534B] transition">
+                <span class="text-[11px] font-medium">回執</span>
+                <span class="font-serif-en text-[8px] opacity-80">RSVP</span>
+            </button>
+            <button onclick="scrollToSection('sec-blessings', this)" class="nav-item py-1.5 flex flex-col items-center justify-center text-[#5C534B] transition">
+                <span class="text-[11px] font-medium">祝福</span>
+                <span class="font-serif-en text-[8px] opacity-80">Blessing</span>
+            </button>
+        </nav>
+
+        <!-- 原生 HTML5 Audio 播放器 (承載記憶體生成的 48 秒完整《卡農》WAV 音樂) -->
+        <audio id="bg-piano-audio" loop preload="auto" playsinline></audio>
+
+
+        <!-- ==========================================
+             第五部分：全螢幕婚紗相燈箱 (Lightbox)
+             ========================================== -->
+        <div id="photo-lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+            <button onclick="closeLightbox()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 text-white text-lg flex items-center justify-center">✕</button>
+            <img id="lightbox-img" src="" alt="婚紗大圖" class="max-w-full max-h-[75vh] object-contain rounded-sm shadow-2xl border border-white/20">
+            <div class="flex items-center gap-6 mt-6">
+                <button onclick="stepLightbox(-1)" class="px-4 py-2 rounded-full bg-white/15 text-white text-[12px] tracking-widest">‹ 上一張</button>
+                <span id="lightbox-counter" class="text-white/80 text-[12px] font-serif-en tracking-widest">1 / 6</span>
+                <button onclick="stepLightbox(1)" class="px-4 py-2 rounded-full bg-white/15 text-white text-[12px] tracking-widest">下一張 ›</button>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             第六部分：店主專屬編輯後台面板 (支持一鍵匯出交貨成品檔 + 篇章/須知編輯 + 交付清單複製)
+             ========================================== -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-[#FAF7F2] border border-[#CBBBA6] rounded-md w-full max-w-[395px] max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+                <!-- 頂部標題與關閉制 -->
+                <div class="px-5 py-4 border-b border-[#E5DAC9] flex justify-between items-center bg-[#F4EFE6]">
+                    <h3 class="text-[15px] font-semibold text-[#8E3538] tracking-widest">🛠️ 店主製帖與一鍵交貨後台</h3>
+                    <button onclick="closeSettingsModal()" class="text-[#7C7267] hover:text-[#3B3531] text-lg px-2">✕</button>
+                </div>
+
+                <!-- 4 分頁切換列 -->
+                <div class="grid grid-cols-4 bg-[#EFE8DC] border-b border-[#DFD3C1] text-[11px]">
+                    <button id="tab-btn-basic" onclick="switchSettingsTab('basic')" class="py-2.5 font-medium text-[#8E3538] border-b-2 border-[#8E3538] bg-[#FAF7F2]">基本資料</button>
+                    <button id="tab-btn-editorial" onclick="switchSettingsTab('editorial')" class="py-2.5 text-[#7C7267]">篇章須知</button>
+                    <button id="tab-btn-photos" onclick="switchSettingsTab('photos')" class="py-2.5 text-[#7C7267]">更換婚紗相</button>
+                    <button id="tab-btn-google" onclick="switchSettingsTab('google')" class="py-2.5 text-[#7C7267]">Google回執</button>
+                </div>
+                
+                <!-- 內容滾動區 -->
+                <div class="p-5 overflow-y-auto flex-1 space-y-4 text-[12px]">
+                    
+                    <!-- 【分頁 1：新人姓名、日期與地點】 -->
+                    <div id="tab-pane-basic" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[#5C534B] mb-1">新娘姓名</label>
+                                <input id="input-bride-name" type="text" value="陳梓晴" class="w-full px-2.5 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                            </div>
+                            <div>
+                                <label class="block text-[#5C534B] mb-1">新郎姓名</label>
+                                <input id="input-groom-name" type="text" value="林子軒" class="w-full px-2.5 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[#5C534B] mb-1">婚禮日期（連動倒數）</label>
+                                <input id="input-wedding-date" type="date" value="2027-10-25" class="w-full px-2.5 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                            </div>
+                            <div>
+                                <label class="block text-[#5C534B] mb-1">入席時間</label>
+                                <input id="input-wedding-time" type="time" value="20:00" class="w-full px-2.5 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[#5C534B] mb-1">婚宴酒店 / 酒樓名稱</label>
+                            <input id="input-venue-name" type="text" value="香港半島酒店" class="w-full px-3 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                        </div>
+
+                        <div>
+                            <label class="block text-[#5C534B] mb-1">詳細地址（連動地圖導航）</label>
+                            <input id="input-venue-addr" type="text" value="九龍尖沙咀梳士巴利道 22 號" class="w-full px-3 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531]">
+                        </div>
+
+                        <button onclick="applyWeddingSettings()" class="w-full py-2.5 bg-[#8E3538] text-[#FAF7F2] tracking-widest rounded-sm shadow-sm mt-1">
+                            1. 套用並預覽效果
+                        </button>
+                    </div>
+
+                    <!-- 【分頁 2：婚禮篇章與婚禮須知編輯】 -->
+                    <div id="tab-pane-editorial" class="hidden space-y-3">
+                        <p class="text-[11px] font-semibold text-[#8E3538]">📖 婚禮篇章里程碑</p>
+                        <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm space-y-1.5">
+                            <input id="input-story-1-title" type="text" value="由一杯手沖咖啡開始嘅默契" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                            <input id="input-story-1-desc" type="text" value="平凡日常裡嘅笑聲與陪伴，慢慢變成最安心嘅歸屬。" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+                        <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm space-y-1.5">
+                            <input id="input-story-2-title" type="text" value="海風見證下嘅一生承諾" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                            <input id="input-story-2-desc" type="text" value="喺熟悉嘅城市角落，決定攜手走過往後每一個春夏秋冬。" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+                        <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm space-y-1.5">
+                            <input id="input-story-3-title" type="text" value="期待與摯友舉杯相聚嘅一晚" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                            <input id="input-story-3-desc" type="text" value="酒紅與暖金燈影下，感謝每一位親臨見證嘅重要人。" class="w-full px-2 py-1.5 bg-[#FAF7F2] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+
+                        <p class="text-[11px] font-semibold text-[#8E3538] pt-1">📌 婚禮須知 / 貼心提示</p>
+                        <div>
+                            <label class="block text-[10.5px] text-[#5C534B] mb-1">交通與泊車</label>
+                            <input id="input-note-transport" type="text" value="港鐵尖沙咀站 E 出口步行約 5 分鐘；酒店設有代客泊車及地下停車場，建議提早 15 分鐘抵達。" class="w-full px-2.5 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-[#5C534B] mb-1">服裝建議</label>
+                            <input id="input-note-dresscode" type="text" value="Smart Casual 或酒紅、香檳金、大地色系晚裝點綴；宴會廳冷氣較涼，建議攜帶薄外套或披肩。" class="w-full px-2.5 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-[#5C534B] mb-1">膳食安排</label>
+                            <input id="input-note-dietary" type="text" value="如需素食、清真或敏感食物安排，歡迎填寫回執後於祝福欄或直接聯絡新人備註。" class="w-full px-2.5 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[11px]">
+                        </div>
+
+                        <button onclick="applyWeddingSettings()" class="w-full py-2 bg-[#8E3538] text-[#FAF7F2] tracking-widest rounded-sm text-[11px]">
+                            套用篇章與須知
+                        </button>
+                    </div>
+
+                    <!-- 【分頁 3：一鍵更換婚紗相】 -->
+                    <div id="tab-pane-photos" class="hidden space-y-3.5">
+                        <p class="text-[11px] text-[#7C7267] leading-relaxed">
+                            直接從手機/電腦揀選客人嘅婚紗相（自動壓縮並內嵌進網頁，交貨時唔會甩圖）：
+                        </p>
+
+                        <div class="p-3 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <img id="preview-thumb-0" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=200&q=60" class="w-11 h-11 rounded-full object-cover border border-[#CBBBA6]">
+                                <div>
+                                    <p class="font-medium text-[#3B3531]">主頁橢圓封面照</p>
+                                    <p class="text-[10px] text-[#8E8275]">最當眼主打婚紗相</p>
+                                </div>
+                            </div>
+                            <label class="px-3 py-1.5 bg-[#8E3538] text-[#FAF7F2] rounded-sm cursor-pointer text-[11px] shrink-0">
+                                揀相更換
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'hero-wedding-photo', 'preview-thumb-0')">
+                            </label>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="font-medium text-[#5C534B]">「定格此刻」相簿 (5張)</p>
+                            <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between">
+                                <span class="text-[#3B3531]">定格相片 1（左·婚紗）</span>
+                                <label class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm cursor-pointer text-[11px]">
+                                    上傳相片
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'gallery-img-1')">
+                                </label>
+                            </div>
+                            <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between">
+                                <span class="text-[#3B3531]">定格相片 2（右·日常）</span>
+                                <label class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm cursor-pointer text-[11px]">
+                                    上傳相片
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'gallery-img-2')">
+                                </label>
+                            </div>
+                            <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between">
+                                <span class="text-[#3B3531]">定格相片 3（左·婚紗）</span>
+                                <label class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm cursor-pointer text-[11px]">
+                                    上傳相片
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'gallery-img-3')">
+                                </label>
+                            </div>
+                            <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between">
+                                <span class="text-[#3B3531]">定格相片 4（右·日常）</span>
+                                <label class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm cursor-pointer text-[11px]">
+                                    上傳相片
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'gallery-img-4')">
+                                </label>
+                            </div>
+                            <div class="p-2.5 bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm flex items-center justify-between">
+                                <span class="text-[#3B3531]">定格相片 5（左·婚紗）</span>
+                                <label class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm cursor-pointer text-[11px]">
+                                    上傳相片
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'gallery-img-5')">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 【分頁 4：Google 試算表回執與祝福查看】 -->
+                    <div id="tab-pane-google" class="hidden space-y-3.5">
+                        <div class="p-3 bg-[#EFE8DC] border border-[#D8C9B4] rounded-sm space-y-1.5 text-[11px] text-[#5C534B]">
+                            <p class="font-semibold text-[#8E3538]">📊 幫客人連接 Google 試算表收回執：</p>
+                            <p>貼上客人嘅 Google Form 預覽網址（<code>.../viewform</code>）同欄位 ID，匯出交貨後賓客提交嘅資料會直接寫入客人嘅 Google Sheet！</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-[#5C534B] mb-1">Google Form 預覽網址</label>
+                            <input id="input-gform-url" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform" class="w-full px-3 py-2 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[#3B3531] text-[11px]">
+                            <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                                <input id="input-entry-name" type="text" placeholder="姓名 entry.123" class="px-2 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[10px]">
+                                <input id="input-entry-status" type="text" placeholder="人數 entry.456" class="px-2 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[10px]">
+                                <input id="input-entry-msg" type="text" placeholder="祝福 entry.789" class="px-2 py-1.5 bg-[#F4EFE6] border border-[#CBBBA6] rounded-sm text-[10px]">
+                            </div>
+                            <button onclick="saveGoogleFormConfig()" class="w-full py-2 bg-[#8E3538] text-[#FAF7F2] rounded-sm mt-2 text-[11px] tracking-wider">儲存 Google 表單自動同步</button>
+                        </div>
+
+                        <div class="h-[1px] bg-[#DFD3C1]"></div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-[#3B3531]">本機暫存記錄 (<span id="record-count">0</span> 筆)</span>
+                                <button onclick="copyRecordsForGoogleSheet()" class="px-2.5 py-1 bg-[#FAF7F2] border border-[#8E3538] text-[#8E3538] rounded-sm text-[10px]">
+                                    📋 複製表格
+                                </button>
+                            </div>
+                            <div id="records-list-container" class="max-h-28 overflow-y-auto bg-[#F4EFE6] border border-[#D8C9B4] rounded-sm p-2.5 space-y-2 text-[11px]">
+                                <p class="text-[#8E8275] text-center py-2">暫時未有測試記錄</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 底部固定：複製交付清單 + 一鍵匯出客人專屬完成檔按鈕 -->
+                <div class="p-4 border-t border-[#E5DAC9] bg-[#F4EFE6] space-y-2">
+                    <button type="button" onclick="copyHandoverChecklist()" class="w-full py-2 bg-[#FAF7F2] hover:bg-[#EFE8DC] text-[#8E3538] border border-[#8E3538] font-medium tracking-[0.14em] rounded-sm text-[11px] active:scale-95 transition">
+                        📋 複製客人交付清單與派帖提醒
+                    </button>
+                    <button onclick="exportCleanClientHTML()" class="w-full py-3 bg-[#3B3531] hover:bg-black text-[#FAF7F2] font-medium tracking-[0.18em] rounded-sm shadow-md flex items-center justify-center gap-2 text-[12px] active:scale-95 transition">
+                        <span>💾 一鍵匯出客人專屬成品檔 (.html)</span>
+                    </button>
+                    <p class="text-[10px] text-[#7C7267] text-center">匯出檔案已永久寫入新人資料與相片，且完全隱藏後台按鈕</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 溫馨提示 Toast 彈窗 -->
+        <div id="toast-msg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#3B3531]/95 text-[#FAF7F2] text-[12px] tracking-widest px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+            提示訊息
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         JavaScript 互動與音頻 / 煙花 / 彩虹 / 520 遊戲邏輯
+         ========================================== -->
+    <script>
+        // 0. 店主後台模式偵測 (?admin=1 或 連撳信封頂部英文 5 下解鎖)
+        let isAdminMode = false;
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        function enableAdminMode() {
+            isAdminMode = true;
+            document.getElementById('admin-settings-btn').classList.remove('hidden');
+            showToast('🛠️ 已開啟店主編輯模式！');
+        }
+
+        function handleSecretTap() {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                enableAdminMode();
+                openSettingsModal();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1') {
+                enableAdminMode();
+            }
+            initEditorialReveal();
+        });
+
+        // 卷軸篇章揭露觀察器 (Fallback 確保所有區塊均能顯示)
+        function initEditorialReveal() {
+            const items = document.querySelectorAll('.editorial-reveal');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08 });
+
+            items.forEach(el => {
+                observer.observe(el);
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.95) {
+                    el.classList.add('is-visible');
+                }
+            });
+        }
+
+        // 手風琴展開/收合
+        function toggleAccordion(btnEl) {
+            const item = btnEl.closest('.accordion-item');
+            if (item) {
+                item.classList.toggle('open');
+            }
+        }
+
+        // 相簿分類篩選
+        function filterGallery(category, btnEl) {
+            document.querySelectorAll('.filter-pill').forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('bg-[#FAF7F2]/80', 'text-[#5C534B]');
+            });
+            if (btnEl) {
+                btnEl.classList.add('active');
+                btnEl.classList.remove('bg-[#FAF7F2]/80', 'text-[#5C534B]');
+            }
+
+            document.querySelectorAll('.gallery-card').forEach(card => {
+                const cat = card.getAttribute('data-category');
+                if (category === 'all' || cat === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // 1. 絲滑物理信封抽拉開啟動畫
+        const envelopeOverlay = document.getElementById('envelope-overlay');
+        const envelopeWrapper = document.getElementById('envelope-wrapper');
+        const letterCard = document.getElementById('letter-card');
+        const openHint = document.getElementById('open-hint');
+        let isOpened = false;
+        let touchStartY = 0;
+        let isDragging = false;
+
+        function openInvitation() {
+            if (isOpened) return;
+            isOpened = true;
+
+            startAmbientMusic();
+
+            letterCard.style.transition = 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+            letterCard.style.transform = 'translate3d(0, -160px, 0)';
+            envelopeOverlay.classList.add('pulling');
+
+            setTimeout(() => {
+                envelopeOverlay.classList.add('opened');
+                document.querySelectorAll('.editorial-reveal').forEach(el => el.classList.add('is-visible'));
+                triggerFireworksShow(4);
+            }, 460);
+        }
+
+        envelopeWrapper.addEventListener('click', openInvitation);
+        openHint.addEventListener('click', openInvitation);
+
+        envelopeOverlay.addEventListener('touchstart', (e) => {
+            if (isOpened) return;
+            touchStartY = e.touches[0].clientY;
+            isDragging = true;
+            letterCard.style.transition = 'none';
+        }, { passive: true });
+
+        envelopeOverlay.addEventListener('touchmove', (e) => {
+            if (!isDragging || isOpened) return;
+            const deltaY = touchStartY - e.touches[0].clientY;
+            if (deltaY > 0) {
+                const pullDistance = Math.min(deltaY * 1.15, 165);
+                letterCard.style.transform = `translate3d(0, -${pullDistance}px, 0)`;
+                if (deltaY > 45) {
+                    isDragging = false;
+                    openInvitation();
+                }
+            }
+        }, { passive: true });
+
+        envelopeOverlay.addEventListener('touchend', () => {
+            if (!isDragging || isOpened) return;
+            isDragging = false;
+            letterCard.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
+            letterCard.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        // 2. 婚禮日期與即時倒數計時器
+        let weddingISOString = '2027-10-25T20:00:00';
+        let targetWeddingTimestamp = new Date(weddingISOString).getTime();
+
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = Math.max(0, targetWeddingTimestamp - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 3. 一鍵加入手機日曆 (.ics)
+        function downloadWeddingICS() {
+            const bride = document.getElementById('bride-name').textContent.trim();
+            const groom = document.getElementById('groom-name').textContent.trim();
+            const venue = document.getElementById('venue-name-full').textContent.trim();
+            const addr = document.getElementById('venue-address-detail').textContent.trim();
+
+            const startDate = new Date(targetWeddingTimestamp);
+            const endDate = new Date(targetWeddingTimestamp + 3 * 60 * 60 * 1000);
+
+            const formatICSDate = (d) => {
+                return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            };
+
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//HK Wedding Invitation//ZH',
+                'BEGIN:VEVENT',
+                `DTSTART:${formatICSDate(startDate)}`,
+                `DTEND:${formatICSDate(endDate)}`,
+                `SUMMARY:${bride} & ${groom} 婚宴喜酌`,
+                `LOCATION:${venue} (${addr})`,
+                `DESCRIPTION:誠摯邀請您出席 ${bride} 與 ${groom} 的婚禮晚宴，期待與您相見！`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT12H',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:婚宴提醒',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${bride}_${groom}_婚禮邀請.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('📅 已產生日曆檔，請按「加入」儲存提醒！');
+        }
+
+        // 4. 全螢幕婚紗相燈箱 (Lightbox)
+        let currentLightboxIdx = 0;
+        const photoIds = ['hero-wedding-photo', 'gallery-img-1', 'gallery-img-2', 'gallery-img-3', 'gallery-img-4', 'gallery-img-5'];
+
+        function openLightbox(idx) {
+            currentLightboxIdx = idx;
+            updateLightboxView();
+            document.getElementById('photo-lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('photo-lightbox').classList.add('hidden');
+        }
+
+        function stepLightbox(delta) {
+            currentLightboxIdx = (currentLightboxIdx + delta + photoIds.length) % photoIds.length;
+            updateLightboxView();
+        }
+
+        function updateLightboxView() {
+            const src = document.getElementById(photoIds[currentLightboxIdx]).src;
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-counter').textContent = `${currentLightboxIdx + 1} / ${photoIds.length}`;
+        }
+
+        // 5. 店主設定面板分頁切換與套用
+        function openSettingsModal() {
+            renderRecordsList();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function switchSettingsTab(tabName) {
+            ['basic', 'editorial', 'photos', 'google'].forEach(t => {
+                document.getElementById(`tab-pane-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove('font-medium', 'text-[#8E3538]', 'border-b-2', 'border-[#8E3538]', 'bg-[#FAF7F2]');
+                btn.classList.add('text-[#7C7267]');
+            });
+            document.getElementById(`tab-pane-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('font-medium', 'text-[#8E3538]', 'border-b-2', 'border-[#8E3538]', 'bg-[#FAF7F2]');
+            activeBtn.classList.remove('text-[#7C7267]');
+        }
+
+        function applyWeddingSettings() {
+            const brideVal = document.getElementById('input-bride-name').value.trim();
+            const groomVal = document.getElementById('input-groom-name').value.trim();
+            const dateVal = document.getElementById('input-wedding-date').value;
+            const timeVal = document.getElementById('input-wedding-time').value || '20:00';
+            const venueName = document.getElementById('input-venue-name').value.trim();
+            const venueAddr = document.getElementById('input-venue-addr').value.trim();
+
+            if (brideVal) document.getElementById('bride-name').textContent = brideVal;
+            if (groomVal) document.getElementById('groom-name').textContent = groomVal;
+            if (brideVal || groomVal) {
+                document.title = `${brideVal} & ${groomVal} · 婚禮邀請函`;
+            }
+
+            if (dateVal) {
+                const [y, m, d] = dateVal.split('-');
+                weddingISOString = `${dateVal}T${timeVal}:00`;
+                const dateObj = new Date(weddingISOString);
+                if (!isNaN(dateObj.getTime())) {
+                    targetWeddingTimestamp = dateObj.getTime();
+                    updateCountdown();
+
+                    const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                    const weekStr = weekDays[dateObj.getDay()];
+
+                    document.getElementById('cover-date-display').textContent = `${y.split('').join(' ')} . ${m.split('').join(' ')} . ${d.split('').join(' ')}`;
+                    document.getElementById('main-date-text').innerHTML = `${y} . ${m} . ${d} &nbsp; ${weekStr}`;
+                    document.getElementById('info-time-cn').textContent = `${y}年${parseInt(m)}月${parseInt(d)}日 ${weekStr} · ${timeVal} 入席`;
+                }
+            }
+
+            if (venueName) {
+                document.getElementById('info-venue-cn').textContent = venueName;
+                document.getElementById('venue-name-full').textContent = venueName;
+                document.getElementById('map-pin-name').textContent = venueName;
+            }
+            if (venueAddr) {
+                document.getElementById('venue-address-detail').textContent = venueAddr;
+                document.getElementById('map-pin-addr').textContent = venueAddr;
+            }
+            if (venueName || venueAddr) {
+                const q = encodeURIComponent(`${venueName} ${venueAddr}`);
+                document.getElementById('link-google-map').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+                document.getElementById('link-apple-map').href = `https://maps.apple.com/?q=${q}`;
+            }
+
+            // 同步婚禮篇章
+            const s1Title = document.getElementById('input-story-1-title').value.trim();
+            const s1Desc = document.getElementById('input-story-1-desc').value.trim();
+            const s2Title = document.getElementById('input-story-2-title').value.trim();
+            const s2Desc = document.getElementById('input-story-2-desc').value.trim();
+            const s3Title = document.getElementById('input-story-3-title').value.trim();
+            const s3Desc = document.getElementById('input-story-3-desc').value.trim();
+
+            if (s1Title) document.getElementById('story-1-title').textContent = s1Title;
+            if (s1Desc) document.getElementById('story-1-desc').textContent = s1Desc;
+            if (s2Title) document.getElementById('story-2-title').textContent = s2Title;
+            if (s2Desc) document.getElementById('story-2-desc').textContent = s2Desc;
+            if (s3Title) document.getElementById('story-3-title').textContent = s3Title;
+            if (s3Desc) document.getElementById('story-3-desc').textContent = s3Desc;
+
+            // 同步婚禮須知
+            const noteTransport = document.getElementById('input-note-transport').value.trim();
+            const noteDresscode = document.getElementById('input-note-dresscode').value.trim();
+            const noteDietary = document.getElementById('input-note-dietary').value.trim();
+
+            if (noteTransport) document.getElementById('note-transport-text').textContent = noteTransport;
+            if (noteDresscode) document.getElementById('note-dresscode-text').textContent = noteDresscode;
+            if (noteDietary) document.getElementById('note-dietary-text').textContent = noteDietary;
+
+            showToast('已更新預覽！滿意後可按下方「匯出成品檔」');
+        }
+
+        function copyHandoverChecklist() {
+            applyWeddingSettings();
+            const bride = document.getElementById('bride-name').textContent.trim();
+            const groom = document.getElementById('groom-name').textContent.trim();
+            const timeText = document.getElementById('info-time-cn').textContent.trim();
+            const venueText = document.getElementById('venue-name-full').textContent.trim();
+            const addrText = document.getElementById('venue-address-detail').textContent.trim();
+
+            const summary = [
+                `【電子囍帖交付確認｜${bride} & ${groom}】`,
+                `• 婚宴時間：${timeText}`,
+                `• 婚宴地點：${venueText}（${addrText}）`,
+                `• 成品檔案：電子囍帖_${bride}_${groom}.html`,
+                `• 派帖提示：建議先於手機瀏覽器打開測試音樂、地圖、日曆與回執提交，再轉發至 WhatsApp 親友群組。`
+            ].join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = summary;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('📋 已複製交付清單與派帖提醒！');
+        }
+
+        // 一鍵匯出客人專屬完成檔 (.html)，完全隱藏後台並永久保留改動
+        function exportCleanClientHTML() {
+            applyWeddingSettings();
+
+            // 複製整份當前 DOM 結構
+            const docClone = document.documentElement.cloneNode(true);
+
+            // 確保匯出檔案處於未開信封嘅初始狀態
+            const envOverlay = docClone.querySelector('#envelope-overlay');
+            if (envOverlay) envOverlay.classList.remove('pulling', 'opened');
+            const lCard = docClone.querySelector('#letter-card');
+            if (lCard) {
+                lCard.style.transform = '';
+                lCard.style.transition = '';
+            }
+
+            // 隱藏店主編輯按鈕同設定視窗
+            const adminBtn = docClone.querySelector('#admin-settings-btn');
+            if (adminBtn) adminBtn.classList.add('hidden');
+            const modal = docClone.querySelector('#settings-modal');
+            if (modal) modal.classList.add('hidden');
+
+            // 清除 audio blob src，讓網頁載入時自動重新生成本地音樂流
+            const audioEl = docClone.querySelector('#bg-piano-audio');
+            if (audioEl) audioEl.removeAttribute('src');
+
+            // 將新的預設婚禮時間寫入 script 變數
+            const scripts = docClone.querySelectorAll('script');
+            scripts.forEach(s => {
+                if (s.textContent.includes("let weddingISOString =")) {
+                    s.textContent = s.textContent.replace(
+                        /let weddingISOString = '[^']+';/,
+                        `let weddingISOString = '${weddingISOString}';`
+                    );
+                }
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const bride = document.getElementById('bride-name').textContent.trim();
+            const groom = document.getElementById('groom-name').textContent.trim();
+
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `電子囍帖_${bride}_${groom}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('🎉 客人專屬成品檔已匯出下載！');
+        }
+
+        // 6. 一鍵從手機/電腦更換婚紗相 (自動壓縮並內嵌進網頁)
+        function handlePhotoUpload(event, targetImgId, thumbImgId = null) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 850;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.80);
+                    document.getElementById(targetImgId).src = compressedDataUrl;
+                    if (thumbImgId) {
+                        document.getElementById(thumbImgId).src = compressedDataUrl;
+                    }
+                    showToast('婚紗相已成功替換！');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 7. 底部導航欄平滑滾動與自動高亮
+        function scrollToSection(sectionId, btnEl) {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-[#5C534B]');
+            });
+            if (btnEl) {
+                btnEl.classList.add('active');
+                btnEl.classList.remove('text-[#5C534B]');
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const sections = ['sec-home', 'sec-info', 'sec-gallery', 'sec-game', 'sec-rsvp', 'sec-blessings'];
+            const navButtons = document.querySelectorAll('.nav-item');
+            let currentIdx = 0;
+
+            sections.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el && window.scrollY >= el.offsetTop - 220) {
+                    currentIdx = idx;
+                }
+            });
+
+            navButtons.forEach((btn, idx) => {
+                if (idx === currentIdx) {
+                    btn.classList.add('active');
+                    btn.classList.remove('text-[#5C534B]');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('text-[#5C534B]');
+                }
+            });
+        }, { passive: true });
+
+        // 8. R.S.V.P. 出席人數與狀態互動
+        let guestCount = 1;
+        let attendStatus = '欣然赴約';
+
+        function changeGuestCount(delta) {
+            guestCount = Math.max(1, Math.min(20, guestCount + delta));
+            document.getElementById('guest-count').textContent = guestCount;
+        }
+
+        function selectAttendStatus(status) {
+            attendStatus = status;
+            const attendBtn = document.getElementById('status-attend');
+            const absentBtn = document.getElementById('status-absent');
+
+            if (status === '欣然赴約') {
+                attendBtn.className = 'py-2.5 text-[12px] tracking-widest rounded-sm border border-[#8E3538] bg-[#FAF7F2] text-[#8E3538] font-medium transition whitespace-nowrap';
+                absentBtn.className = 'py-2.5 text-[12px] tracking-widest rounded-sm border border-[#D8C9B4] bg-[#F4EFE6] text-[#7C7267] transition whitespace-nowrap';
+            } else {
+                absentBtn.className = 'py-2.5 text-[12px] tracking-widest rounded-sm border border-[#8E3538] bg-[#FAF7F2] text-[#8E3538] font-medium transition whitespace-nowrap';
+                attendBtn.className = 'py-2.5 text-[12px] tracking-widest rounded-sm border border-[#D8C9B4] bg-[#F4EFE6] text-[#7C7267] transition whitespace-nowrap';
+            }
+        }
+
+        // 9. 回執與祝福資料儲存 + Google 表單無聲自動提交
+        const STORAGE_KEY_RECORDS = 'hk_wedding_records_v1';
+        const STORAGE_KEY_GFORM = 'hk_wedding_gform_v1';
+
+        function getSavedRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || '[]');
+            } catch (e) { return []; }
+        }
+
+        function saveRecordItem(item) {
+            const list = getSavedRecords();
+            list.unshift(item);
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+            syncToGoogleForm(item);
+        }
+
+        function saveGoogleFormConfig() {
+            const cfg = {
+                url: document.getElementById('input-gform-url').value.trim(),
+                entryName: document.getElementById('input-entry-name').value.trim(),
+                entryStatus: document.getElementById('input-entry-status').value.trim(),
+                entryMsg: document.getElementById('input-entry-msg').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEY_GFORM, JSON.stringify(cfg));
+            showToast('Google 表單同步設定已儲存！');
+        }
+
+        function syncToGoogleForm(item) {
+            try {
+                const cfg = JSON.parse(localStorage.getItem(STORAGE_KEY_GFORM) || '{}');
+                if (!cfg.url || !cfg.url.includes('docs.google.com/forms')) return;
+
+                const submitUrl = cfg.url.replace('/viewform', '/formResponse');
+                const formData = new FormData();
+                if (cfg.entryName) formData.append(cfg.entryName, item.name);
+                if (cfg.entryStatus) formData.append(cfg.entryStatus, item.statusDetail);
+                if (cfg.entryMsg) formData.append(cfg.entryMsg, item.message || '-');
+
+                fetch(submitUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        function renderRecordsList() {
+            const list = getSavedRecords();
+            document.getElementById('record-count').textContent = list.length;
+            const container = document.getElementById('records-list-container');
+
+            if (list.length === 0) {
+                container.innerHTML = '<p class="text-[#8E8275] text-center py-2">暫時未有測試記錄</p>';
+                return;
+            }
+
+            container.innerHTML = list.map(r => `
+                <div class="p-2 bg-[#FAF7F2] border border-[#E5DAC9] rounded-xs">
+                    <div class="flex justify-between font-medium text-[#3B3531]">
+                        <span>${r.name}</span>
+                        <span class="text-[#8E3538]">${r.statusDetail}</span>
+                    </div>
+                    ${r.message ? `<p class="text-[#7C7267] mt-1">祝福：${r.message}</p>` : ''}
+                    <p class="text-[9px] text-[#9A8F82] mt-0.5">${r.time}</p>
+                </div>
+            `).join('');
+        }
+
+        function copyRecordsForGoogleSheet() {
+            const list = getSavedRecords();
+            if (list.length === 0) {
+                showToast('暫時未有記錄可以複製');
+                return;
+            }
+            const tsv = "提交時間\t賓客姓名\t出席狀況\t祝福留言\n" + list.map(r => 
+                `${r.time}\t${r.name}\t${r.statusDetail}\t${r.message || ''}`
+            ).join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = tsv;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製表格！可直接貼上 Google Sheet');
+        }
+
+        function submitRSVP() {
+            const nameInput = document.getElementById('rsvp-name');
+            const nameVal = nameInput.value.trim();
+            if (!nameVal) {
+                showToast('請先填寫您的姓名');
+                nameInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('rsvp-submit-btn');
+            btn.textContent = '提交中...';
+            btn.disabled = true;
+
+            saveRecordItem({
+                name: nameVal,
+                statusDetail: `${attendStatus} (${guestCount}位)`,
+                message: '',
+                time: new Date().toLocaleString('zh-HK')
+            });
+
+            setTimeout(() => {
+                document.getElementById('rsvp-form-box').classList.add('hidden');
+                document.getElementById('rsvp-success-box').classList.remove('hidden');
+                btn.textContent = '提交回執';
+                btn.disabled = false;
+                showToast('出席回執提交成功！');
+            }, 450);
+        }
+
+        function resetRSVP() {
+            document.getElementById('rsvp-success-box').classList.add('hidden');
+            document.getElementById('rsvp-form-box').classList.remove('hidden');
+        }
+
+        // 10. 祝福留言送出
+        function sendBlessing() {
+            const sender = document.getElementById('blessing-sender').value.trim() || '匿名親友';
+            const input = document.getElementById('blessing-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('請先寫下您的祝福說話');
+                input.focus();
+                return;
+            }
+
+            saveRecordItem({
+                name: sender,
+                statusDetail: '私密祝福留言',
+                message: text,
+                time: new Date().toLocaleString('zh-HK')
+            });
+
+            input.value = '';
+            showToast('您的祝福已私密送達新人！');
+        }
+
+        // 11. 溫馨提示彈窗
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        // 12. 原生 WAV 音頻流生成引擎 (48 秒完整《卡農》鋼琴變奏曲 + <audio loop>)
+        let isPlayingMusic = false;
+        let wavBlobUrl = null;
+        const bgAudioEl = document.getElementById('bg-piano-audio');
+
+        function buildCanonWavUrl() {
+            if (wavBlobUrl) return wavBlobUrl;
+
+            const sampleRate = 22050;
+            const beatDuration = 0.75;
+            const score = [
+                { m: 659.25, b: 130.81, c: 329.63 }, { m: 587.33, b: 130.81, c: 392.00 },
+                { m: 523.25, b: 98.00,  c: 293.66 }, { m: 493.88, b: 98.00,  c: 392.00 },
+                { m: 440.00, b: 110.00, c: 329.63 }, { m: 392.00, b: 110.00, c: 261.63 },
+                { m: 349.23, b: 87.31,  c: 220.00 }, { m: 392.00, b: 98.00,  c: 293.66 },
+
+                { m: 523.25, b: 130.81, c: 329.63 }, { m: 493.88, b: 130.81, c: 392.00 },
+                { m: 440.00, b: 98.00,  c: 293.66 }, { m: 392.00, b: 98.00,  c: 392.00 },
+                { m: 349.23, b: 110.00, c: 261.63 }, { m: 329.63, b: 110.00, c: 329.63 },
+                { m: 349.23, b: 87.31,  c: 220.00 }, { m: 293.66, b: 98.00,  c: 293.66 },
+
+                { m: 329.63, b: 130.81, c: 392.00 }, { m: 392.00, b: 130.81, c: 523.25 },
+                { m: 493.88, b: 98.00,  c: 392.00 }, { m: 587.33, b: 98.00,  c: 493.88 },
+                { m: 523.25, b: 110.00, c: 329.63 }, { m: 659.25, b: 110.00, c: 440.00 },
+                { m: 587.33, b: 87.31,  c: 349.23 }, { m: 493.88, b: 98.00,  c: 392.00 },
+
+                { m: 523.25, b: 130.81, c: 329.63 }, { m: 659.25, b: 130.81, c: 392.00 },
+                { m: 783.99, b: 98.00,  c: 493.88 }, { m: 659.25, b: 98.00,  c: 587.33 },
+                { m: 698.46, b: 87.31,  c: 440.00 }, { m: 659.25, b: 87.31,  c: 349.23 },
+                { m: 587.33, b: 98.00,  c: 392.00 }, { m: 493.88, b: 98.00,  c: 293.66 },
+
+                { m: 659.25, b: 130.81, c: 392.00 }, { m: 783.99, b: 130.81, c: 523.25 },
+                { m: 880.00, b: 110.00, c: 523.25 }, { m: 783.99, b: 110.00, c: 440.00 },
+                { m: 698.46, b: 87.31,  c: 440.00 }, { m: 659.25, b: 87.31,  c: 349.23 },
+                { m: 587.33, b: 98.00,  c: 392.00 }, { m: 659.25, b: 98.00,  c: 493.88 },
+
+                { m: 523.25, b: 130.81, c: 329.63 }, { m: 587.33, b: 130.81, c: 392.00 },
+                { m: 659.25, b: 98.00,  c: 493.88 }, { m: 587.33, b: 98.00,  c: 392.00 },
+                { m: 440.00, b: 110.00, c: 329.63 }, { m: 523.25, b: 110.00, c: 392.00 },
+                { m: 493.88, b: 98.00,  c: 392.00 }, { m: 440.00, b: 98.00,  c: 293.66 },
+
+                { m: 392.00, b: 130.81, c: 329.63 }, { m: 440.00, b: 130.81, c: 392.00 },
+                { m: 493.88, b: 98.00,  c: 392.00 }, { m: 523.25, b: 98.00,  c: 493.88 },
+                { m: 587.33, b: 110.00, c: 329.63 }, { m: 523.25, b: 110.00, c: 440.00 },
+                { m: 493.88, b: 87.31,  c: 349.23 }, { m: 440.00, b: 98.00,  c: 293.66 },
+
+                { m: 392.00, b: 130.81, c: 329.63 }, { m: 329.63, b: 130.81, c: 261.63 },
+                { m: 349.23, b: 87.31,  c: 220.00 }, { m: 392.00, b: 98.00,  c: 293.66 },
+                { m: 440.00, b: 110.00, c: 329.63 }, { m: 493.88, b: 98.00,  c: 392.00 },
+                { m: 523.25, b: 130.81, c: 329.63 }, { m: 523.25, b: 130.81, c: 392.00 }
+            ];
+
+            const totalSeconds = score.length * beatDuration;
+            const numSamples = Math.floor(sampleRate * totalSeconds);
+            const pcm = new Float32Array(numSamples);
+
+            const addPianoNote = (freq, startSec, durSec, amp) => {
+                const startIdx = Math.floor(startSec * sampleRate);
+                const endIdx = Math.min(numSamples, Math.floor((startSec + durSec) * sampleRate));
+                const twoPiF = 2 * Math.PI * freq;
+
+                for (let i = startIdx; i < endIdx; i++) {
+                    const t = (i - startIdx) / sampleRate;
+                    const attack = Math.min(1, t / 0.025);
+                    const decay = Math.exp(-t * 2.1);
+                    const env = attack * decay;
+                    const wave = Math.sin(twoPiF * t) + 0.25 * Math.sin(twoPiF * 2 * t) + 0.08 * Math.sin(twoPiF * 3 * t);
+                    pcm[i] += wave * amp * env;
+                }
+            };
+
+            score.forEach((n, idx) => {
+                const t0 = idx * beatDuration;
+                addPianoNote(n.m, t0, 1.8, 0.24);
+                if (idx % 2 === 0) addPianoNote(n.b, t0, 2.2, 0.20);
+                addPianoNote(n.c, t0 + 0.36, 1.3, 0.13);
+            });
+
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < numSamples; i++) {
+                const s = Math.max(-1, Math.min(1, pcm[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                offset += 2;
+            }
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            wavBlobUrl = URL.createObjectURL(blob);
+            return wavBlobUrl;
+        }
+
+        window.addEventListener('load', () => {
+            bgAudioEl.src = buildCanonWavUrl();
+            bgAudioEl.volume = 0.85;
+        });
+
+        function startAmbientMusic() {
+            try {
+                if (!bgAudioEl.src) {
+                    bgAudioEl.src = buildCanonWavUrl();
+                }
+                bgAudioEl.volume = 0.85;
+                const playPromise = bgAudioEl.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        isPlayingMusic = true;
+                        document.getElementById('music-icon').classList.add('animate-spin-slow');
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        let autoUnlockDone = false;
+        document.addEventListener('pointerdown', () => {
+            if (!autoUnlockDone && !isPlayingMusic) {
+                autoUnlockDone = true;
+                startAmbientMusic();
+            }
+        }, { once: true });
+
+        function toggleMusic() {
+            const icon = document.getElementById('music-icon');
+
+            if (!bgAudioEl.paused) {
+                bgAudioEl.pause();
+                isPlayingMusic = false;
+                icon.classList.remove('animate-spin-slow');
+                showToast('背景音樂已暫停');
+            } else {
+                if (!bgAudioEl.src) bgAudioEl.src = buildCanonWavUrl();
+                bgAudioEl.play().then(() => {
+                    isPlayingMusic = true;
+                    icon.classList.add('animate-spin-slow');
+                    showToast('浪漫鋼琴樂章播放中 (48秒循環) ♪');
+                }).catch(() => {
+                    showToast('請檢查手機側邊靜音開關是否已開啟');
+                });
+            }
+        }
+
+        // 13. 璀璨婚禮煙花粒子系統 & 自動放彩虹特效
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let fwParticles = [];
+        let fwAnimating = false;
+
+        function resizeFwCanvas() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFwCanvas);
+        resizeFwCanvas();
+
+        const fwColors = ['#D4AF37', '#F5D061', '#8E3538', '#E88D8F', '#FFF3D1', '#C89B54'];
+
+        function createFireworkBurst(x, y) {
+            const count = 48;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const speed = 2.2 + Math.random() * 4.5;
+                fwParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: 0.014 + Math.random() * 0.012,
+                    color: fwColors[Math.floor(Math.random() * fwColors.length)],
+                    size: 1.8 + Math.random() * 2.2
+                });
+            }
+        }
+
+        function animateFireworks() {
+            if (fwParticles.length === 0) {
+                fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+                fwAnimating = false;
+                return;
+            }
+            fwAnimating = true;
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+            for (let i = fwParticles.length - 1; i >= 0; i--) {
+                const p = fwParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.075;
+                p.vx *= 0.97;
+                p.vy *= 0.97;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    fwParticles.splice(i, 1);
+                    continue;
+                }
+
+                fwCtx.save();
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fwCtx.fillStyle = p.color;
+                fwCtx.shadowBlur = 8;
+                fwCtx.shadowColor = p.color;
+                fwCtx.fill();
+                fwCtx.restore();
+            }
+
+            requestAnimationFrame(animateFireworks);
+        }
+
+        function triggerFireworksShow(burstCount = 5) {
+            const centerX = window.innerWidth / 2;
+            const spreadW = Math.min(window.innerWidth * 0.75, 340);
+
+            for (let i = 0; i < burstCount; i++) {
+                setTimeout(() => {
+                    const rx = centerX + (Math.random() - 0.5) * spreadW;
+                    const ry = window.innerHeight * (0.18 + Math.random() * 0.35);
+                    createFireworkBurst(rx, ry);
+                    if (!fwAnimating) animateFireworks();
+                }, i * 320);
+            }
+        }
+
+        let rainbowTimer = null;
+        function triggerRainbowShow() {
+            const overlay = document.getElementById('rainbow-fx-overlay');
+            overlay.classList.remove('hidden');
+            const inner = overlay.firstElementChild;
+            inner.classList.remove('animate-rainbow');
+            void inner.offsetWidth;
+            inner.classList.add('animate-rainbow');
+
+            clearTimeout(rainbowTimer);
+            rainbowTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 3400);
+        }
+
+        // 14. 5.20 秒精準計時挑戰賽邏輯 (支援盲測模式)
+        let timer520Running = false;
+        let timer520Start = 0;
+        let timer520Raf = null;
+        let best520Diff = Infinity;
+        let history520 = [];
+
+        function handle520Action() {
+            const btn = document.getElementById('btn-520-action');
+            const display = document.getElementById('timer-520-display');
+            const resultEl = document.getElementById('timer-520-result');
+            const isBlind = document.getElementById('blind-mode-toggle').checked;
+
+            if (!timer520Running) {
+                timer520Running = true;
+                timer520Start = performance.now();
+                btn.textContent = '🛑 立即撳停 (目標 5.20s)';
+                btn.classList.replace('bg-[#8E3538]', 'bg-[#B0925A]');
+                resultEl.textContent = isBlind ? '🙈 盲測進行中... 3秒後數字會隱藏！' : '計時進行中... 憑感覺睇準 5.20 秒！';
+
+                const tick = (now) => {
+                    if (!timer520Running) return;
+                    const elapsed = (now - timer520Start) / 1000;
+                    if (isBlind && elapsed >= 3.0) {
+                        display.innerHTML = `?.??<span class="text-[18px] ml-1 text-[#7C7267]">s</span>`;
+                    } else {
+                        display.innerHTML = `${elapsed.toFixed(2)}<span class="text-[18px] ml-1 text-[#7C7267]">s</span>`;
+                    }
+                    timer520Raf = requestAnimationFrame(tick);
+                };
+                timer520Raf = requestAnimationFrame(tick);
+            } else {
+                timer520Running = false;
+                cancelAnimationFrame(timer520Raf);
+                const finalSec = (performance.now() - timer520Start) / 1000;
+                const formatted = finalSec.toFixed(2);
+                const diff = Math.abs(parseFloat(formatted) - 5.20);
+
+                display.innerHTML = `${formatted}<span class="text-[18px] ml-1 text-[#7C7267]">s</span>`;
+                btn.textContent = '再挑戰一次';
+                btn.classList.replace('bg-[#B0925A]', 'bg-[#8E3538]');
+
+                let comment = '';
+                if (diff === 0) {
+                    comment = '🎉 神級手感！5.20s 零誤差！百年好合！';
+                    triggerFireworksShow(6);
+                } else if (diff <= 0.10) {
+                    comment = `✨ 超級準！誤差只有 ${diff.toFixed(2)}s（±0.10s內），放煙花慶祝！`;
+                    triggerFireworksShow(4);
+                } else {
+                    comment = `🌈 誤差 ${diff.toFixed(2)}s（超出 ±0.10s），自動送你一道好運彩虹！`;
+                    triggerRainbowShow();
+                }
+                resultEl.textContent = comment;
+
+                if (diff < best520Diff) {
+                    best520Diff = diff;
+                    document.getElementById('best-520-score').textContent = `${formatted}s (誤差 ${diff.toFixed(2)}s)`;
+                }
+
+                history520.unshift(`${formatted}s (誤差 ${diff.toFixed(2)}s)`);
+                history520 = history520.slice(0, 3);
+                document.getElementById('history-520-list').innerHTML = history520
+                    .map((item, i) => `<div class="flex justify-between"><span>第 ${history520.length - i} 局</span><span>${item}</span></div>`)
+                    .join('');
+            }
+        }
+    </script>
+</body>
+</html>
